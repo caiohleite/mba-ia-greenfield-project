@@ -7,10 +7,10 @@ immutable_refs:
   dev_sha: "0b82246ff8fa9937f556c52ea6bb15357309d289"
 overall_status: in_progress
 current_stage: E5
-current_substep: SI-03.1
-last_completed_step: E4
-last_commit_sha: "62688530429837fab5d5ca501127c01801c5530a"
-updated_at: "2026-11-27T08:04:30-03:00"
+current_substep: SI-03.2
+last_completed_step: SI-03.1
+last_commit_sha: "dadbf37b77f41663635b16507743c18980fa3535"
+updated_at: "2026-11-28T22:42:30-03:00"
 ---
 
 # Controle de Execução Autônoma — Fase 03 (StreamTube)
@@ -23,8 +23,8 @@ updated_at: "2026-11-27T08:04:30-03:00"
 | **E1** | Research (`skill: research`) | `completed` | `docs/decisions/technical-decisions-phase-03-videos.md` (`status: pending`, `TD-01..TD-08`) | `69b331b` |
 | **E2** | Contexto + 1ª Validação (`plan-context` + `plan-validate`) | `completed` | `docs/phases/phase-03-videos/context.md` + `validation.md` (`status: dirty`, `OQ-1..OQ-8`) | `6b30e0e` |
 | **E3** | Resolução + Context7 + Validação `clean` (`plan-resolve` + `plan-validate`) | `completed` | `technical-decisions-phase-03-videos.md` (`decided`) + `library-refs.md` + `validation.md` (`status: clean`, `issue_count: 0`) | `6268853` |
-| **E4** | Plano Executável + Test Specs (`plan-build` + `plan-test-specs`) | `completed` | `docs/phases/phase-03-videos/phase-03-videos.md` (`SI-03.1..SI-03.14`) + 8 specs em `nestjs-project/specs/*.plan.md` | _(C4 — este commit)_ |
-| **E5** | Implementação SI a SI (`skill: implement`) | `pending` | `docs/phases/phase-03-videos/progress.md` (`Status: completed`) | — |
+| **E4** | Plano Executável + Test Specs (`plan-build` + `plan-test-specs`) | `completed` | `docs/phases/phase-03-videos/phase-03-videos.md` (`SI-03.1..SI-03.14`) + 8 specs em `nestjs-project/specs/*.plan.md` | `dadbf37` |
+| **E5** | Implementação SI a SI (`skill: implement`) | `in_progress` | `docs/phases/phase-03-videos/progress.md` (`Status: in_progress`) | — |
 | **E6** | Verificação Empírica Ponta a Ponta em Runtime Real | `pending` | Evidência de upload multipart + worker + HTTP `206` + download | — |
 | **E7** | Atualização e Paridade da Documentação de IA | `pending` | `AGENTS.md`, `CLAUDE.md`, `nestjs-project/*`, `software-arch.mermaid` | — |
 | **E8** | Auditoria Final DoD, Anti-Reprova e Merge `--no-ff` em `feature/implementa-desafio-dev` | `pending` | DoD 100% verde + merge concluído + `main`/`dev` intocadas | — |
@@ -33,7 +33,7 @@ updated_at: "2026-11-27T08:04:30-03:00"
 
 | SI | Título | Dependências | Status | Testes | Commit SHA |
 | :---: | :--- | :--- | :---: | :--- | :---: |
-| **SI-03.1** | Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis | `none` | `pending` | — | — |
+| **SI-03.1** | Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis | `none` | `completed` | 9 passing | _(este commit)_ |
 | **SI-03.2** | Entidade Video, Relação Bidirecional com Channel, Exceções de Domínio e Migration CreateVideos | `SI-03.1` | `pending` | — | — |
 | **SI-03.3** | StorageModule e StorageService (S3/MinIO Multipart, Presigning e Streams) | `SI-03.1` | `pending` | — | — |
 | **SI-03.4** | Utilitários de Short Code e Range, DTOs, VideosService e VideosModule (Producer) | `SI-03.2, SI-03.3` | `pending` | — | — |
@@ -57,3 +57,4 @@ updated_at: "2026-11-27T08:04:30-03:00"
 - `2026-11-26T23:26:30-03:00` — `[E3]` Concluídos `plan-resolve` (`TD-01..TD-08` decididos, `context.md` atualizado com re-despacho e verificação `Filter Trace` `T=8` / `8/8` TDs decididos, `docs/phases/phase-03-videos/library-refs.md` gerado via Context7 MCP para `@nestjs/bullmq`, `bullmq`, `@aws-sdk/client-s3` e `@aws-sdk/s3-request-presigner`) e 2ª passagem de `plan-validate` atingindo `status: clean` (`issue_count: 0`, histórico `OQ-1..OQ-8` preservado em `## Resolved Issues`; `C3` `6268853`).
 - `2026-11-27T08:01:50-03:00` — `[Retomada E4]` Executado Passo Zero sobre `feature/phase-03-videos` (`HEAD` `6268853`, `main` e `dev` confirmados intocados nos SHAs originais); detectado `phase-03-videos.md` completo (sem sentinelas pendentes) e 4 de 8 `.plan.md` já gravados em `nestjs-project/specs/`.
 - `2026-11-27T08:04:30-03:00` — `[E4]` Concluídos `plan-build` (`docs/phases/phase-03-videos/phase-03-videos.md` com `SI-03.1..SI-03.14`, 5 subseções de `Technical Specifications`, `Dependency Map` e `Deliverables`) e `plan-test-specs` (8 planos E2E em `nestjs-project/specs/*.plan.md` cobrindo 100% dos ACs dos SIs de controller `SI-03.6..SI-03.13`, zero warnings, `SPEC_MTIME > PLAN_MTIME`); tabela de SIs populada para início de `E5`.
+- `2026-11-28T22:30:30-03:00` — `[Retomada E5]` Executado Passo Zero sobre `feature/phase-03-videos` (`HEAD` `dadbf37`, `main` e `dev` confirmados intocados nos SHAs originais); `Test Specs preflight` aprovado (0 `_pending_`, 0 `MISSING`, 8/8 `.plan.md` presentes); criado `docs/phases/phase-03-videos/progress.md` (`0/14 completed`) e iniciada execução contínua de `SI-03.1..SI-03.14`.

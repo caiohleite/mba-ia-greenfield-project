@@ -1,0 +1,75 @@
+# phase-03-videos — Progress
+
+**Status:** in_progress
+**SIs:** 1/14 completed
+
+### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
+- **Status:** completed
+- **Tests:** 9 passing (`src/config/env.validation.integration-spec.ts`)
+- **Observations:**
+  - Repositório `minio/minio` no Docker Hub / Quay.io passou a exigir autenticação upstream em 2025/2026; configurado o mirror comunitário compatível `pgsty/minio:latest` em `nestjs-project/compose.yaml` mantendo comando, portas (`9000:9000`, `9001:9001`), volume `minio_data:/data` e healthcheck HTTP `200` idênticos.
+
+### SI-03.2 — Entidade Video, Relação Bidirecional com Channel, Exceções de Domínio e Migration CreateVideos
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.3 — StorageModule e StorageService (S3/MinIO Multipart, Presigning e Streams)
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.4 — Utilitários de Short Code e Range, DTOs, VideosService e VideosModule (Producer)
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.5 — Pipeline FFmpeg/ffprobe, VideoProcessor e Container Standalone video-worker
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.6 — Endpoint POST /videos/uploads
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.7 — Endpoint POST /videos/:id/parts/:partNumber/presign
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.8 — Endpoint POST /videos/:id/complete
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.9 — Endpoint DELETE /videos/:id/upload
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.10 — Endpoint GET /videos/:shortCode
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.11 — Endpoint GET /videos/:shortCode/stream
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.12 — Endpoint GET /videos/:shortCode/download
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.13 — Endpoint GET /videos/:shortCode/thumbnail
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-03.14 — Exportação e Sincronização do Artefato OpenAPI (openapi.json)
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
