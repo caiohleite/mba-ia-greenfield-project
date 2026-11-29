@@ -1,12 +1,12 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { SwaggerModule } from '@nestjs/swagger';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { DomainExceptionFilter } from '../src/common/filters/domain-exception.filter';
 import { ValidationExceptionFilter } from '../src/common/filters/validation-exception.filter';
-import { buildSwaggerConfig } from '../src/swagger/swagger-document';
+import { buildSwaggerDocument } from '../src/swagger/swagger-document';
 
 async function createApp(withSwagger: boolean): Promise<INestApplication<App>> {
   const moduleFixture = await Test.createTestingModule({
@@ -27,7 +27,7 @@ async function createApp(withSwagger: boolean): Promise<INestApplication<App>> {
   );
 
   if (withSwagger) {
-    const document = SwaggerModule.createDocument(app, buildSwaggerConfig());
+    const document = buildSwaggerDocument(app);
     SwaggerModule.setup('api/docs', app, document, {
       customSiteTitle: 'StreamTube API Docs',
       swaggerOptions: { persistAuthorization: true },
@@ -60,7 +60,7 @@ describe('Swagger endpoints (e2e)', () => {
       expect(res.text).toContain('StreamTube API Docs');
     });
 
-    it('GET /api/docs-json returns 200 with valid OpenAPI JSON', async () => {
+    it('GET /api/docs-json returns 200 with valid OpenAPI JSON including videos tag, endpoints, and DTOs', async () => {
       const res = await request(app.getHttpServer())
         .get('/api/docs-json')
         .expect(200);
@@ -77,6 +77,30 @@ describe('Swagger endpoints (e2e)', () => {
       ).toMatchObject({
         'access-token': { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
       });
+
+      const tags = doc.tags as Array<{ name: string }>;
+      expect(tags.some((t) => t.name === 'videos')).toBe(true);
+
+      const paths = doc.paths as Record<
+        string,
+        Record<string, Record<string, unknown>>
+      >;
+      expect(paths['/videos/uploads']?.post).toBeDefined();
+      expect(
+        paths['/videos/{id}/parts/{partNumber}/presign']?.post,
+      ).toBeDefined();
+      expect(paths['/videos/{id}/complete']?.post).toBeDefined();
+      expect(paths['/videos/{id}/upload']?.delete).toBeDefined();
+      expect(paths['/videos/{shortCode}']?.get).toBeDefined();
+      expect(paths['/videos/{shortCode}/stream']?.get).toBeDefined();
+      expect(paths['/videos/{shortCode}/download']?.get).toBeDefined();
+      expect(paths['/videos/{shortCode}/thumbnail']?.get).toBeDefined();
+
+      const schemas = (doc.components as Record<string, unknown>)
+        .schemas as Record<string, unknown>;
+      expect(schemas['ApiErrorEnvelope']).toBeDefined();
+      expect(schemas['UploadSessionResponseDto']).toBeDefined();
+      expect(schemas['VideoResponseDto']).toBeDefined();
     });
 
     it('GET /api/docs-yaml returns 200 with YAML content', async () => {

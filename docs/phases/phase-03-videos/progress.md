@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
-**Status:** in_progress
-**SIs:** 13/14 completed
+**Status:** completed
+**SIs:** 14/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -70,6 +70,8 @@
 - **Observations:** none
 
 ### SI-03.14 — Exportação e Sincronização do Artefato OpenAPI (openapi.json)
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 17 passing (`src/openapi-export.integration-spec.ts`, `test/swagger.e2e-spec.ts`)
+- **Observations:**
+  - Ajustado `src/openapi-export.integration-spec.ts` para gravar arquivo temporário dentro de `nestjs-project/.tmp-test/` (removido em `afterAll`) em vez de `os.tmpdir()`.
+  - Configurado `--runInBand` (`maxWorkers: 1`) em `package.json` (`test:e2e`) e `test/jest-e2e.json` conforme documentado em `nestjs-project/CLAUDE.md`, eliminando contenção concorrente no banco compartilhado entre múltiplas suítes E2E.

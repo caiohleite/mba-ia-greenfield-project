@@ -6,11 +6,11 @@ immutable_refs:
   main_sha: "8459b2f3a9c0dcad4bd0f31972761c00c52609a1"
   dev_sha: "0b82246ff8fa9937f556c52ea6bb15357309d289"
 overall_status: in_progress
-current_stage: E5
-current_substep: SI-03.14
-last_completed_step: SI-03.13
-last_commit_sha: "52662cc"
-updated_at: "2026-11-28T23:27:00-03:00"
+current_stage: E6
+current_substep: E6.1
+last_completed_step: E5
+last_commit_sha: "ff9ff92"
+updated_at: "2026-11-28T23:32:00-03:00"
 ---
 
 # Controle de Execução Autônoma — Fase 03 (StreamTube)
@@ -24,7 +24,7 @@ updated_at: "2026-11-28T23:27:00-03:00"
 | **E2** | Contexto + 1ª Validação (`plan-context` + `plan-validate`) | `completed` | `docs/phases/phase-03-videos/context.md` + `validation.md` (`status: dirty`, `OQ-1..OQ-8`) | `6b30e0e` |
 | **E3** | Resolução + Context7 + Validação `clean` (`plan-resolve` + `plan-validate`) | `completed` | `technical-decisions-phase-03-videos.md` (`decided`) + `library-refs.md` + `validation.md` (`status: clean`, `issue_count: 0`) | `6268853` |
 | **E4** | Plano Executável + Test Specs (`plan-build` + `plan-test-specs`) | `completed` | `docs/phases/phase-03-videos/phase-03-videos.md` (`SI-03.1..SI-03.14`) + 8 specs em `nestjs-project/specs/*.plan.md` | `dadbf37` |
-| **E5** | Implementação SI a SI (`skill: implement`) | `in_progress` | `docs/phases/phase-03-videos/progress.md` (`Status: in_progress`) | — |
+| **E5** | Implementação SI a SI (`skill: implement`) | `completed` | `docs/phases/phase-03-videos/progress.md` (`Status: completed`, `14/14 SIs`) | _(este commit)_ |
 | **E6** | Verificação Empírica Ponta a Ponta em Runtime Real | `pending` | Evidência de upload multipart + worker + HTTP `206` + download | — |
 | **E7** | Atualização e Paridade da Documentação de IA | `pending` | `AGENTS.md`, `CLAUDE.md`, `nestjs-project/*`, `software-arch.mermaid` | — |
 | **E8** | Auditoria Final DoD, Anti-Reprova e Merge `--no-ff` em `feature/implementa-desafio-dev` | `pending` | DoD 100% verde + merge concluído + `main`/`dev` intocadas | — |
@@ -45,8 +45,8 @@ updated_at: "2026-11-28T23:27:00-03:00"
 | **SI-03.10** | Endpoint GET /videos/:shortCode | `SI-03.6` | `completed` | 4 passing | `d0faf7c` |
 | **SI-03.11** | Endpoint GET /videos/:shortCode/stream | `SI-03.8` | `completed` | 4 passing | `ee3968f` |
 | **SI-03.12** | Endpoint GET /videos/:shortCode/download | `SI-03.8` | `completed` | 3 passing | `52662cc` |
-| **SI-03.13** | Endpoint GET /videos/:shortCode/thumbnail | `SI-03.8` | `completed` | 3 passing | _(este commit)_ |
-| **SI-03.14** | Exportação e Sincronização do Artefato OpenAPI (openapi.json) | `SI-03.6..SI-03.13` | `pending` | — | — |
+| **SI-03.13** | Endpoint GET /videos/:shortCode/thumbnail | `SI-03.8` | `completed` | 3 passing | `ff9ff92` |
+| **SI-03.14** | Exportação e Sincronização do Artefato OpenAPI (openapi.json) | `SI-03.6..SI-03.13` | `completed` | 17 passing | _(este commit)_ |
 
 ## Diário de Checkpoints e Retomadas
 
