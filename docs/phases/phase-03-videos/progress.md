@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 1/14 completed
+**SIs:** 2/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -10,8 +10,8 @@
   - Repositório `minio/minio` no Docker Hub / Quay.io passou a exigir autenticação upstream em 2025/2026; configurado o mirror comunitário compatível `pgsty/minio:latest` em `nestjs-project/compose.yaml` mantendo comando, portas (`9000:9000`, `9001:9001`), volume `minio_data:/data` e healthcheck HTTP `200` idênticos.
 
 ### SI-03.2 — Entidade Video, Relação Bidirecional com Channel, Exceções de Domínio e Migration CreateVideos
-- **Status:** pending
-- **Tests:** —
+- **Status:** completed
+- **Tests:** 13 passing (`src/videos/entities/video.entity.integration-spec.ts`, `src/channels/entities/channel.entity.integration-spec.ts`, `src/database/migrations.integration-spec.ts`)
 - **Observations:** none
 
 ### SI-03.3 — StorageModule e StorageService (S3/MinIO Multipart, Presigning e Streams)
