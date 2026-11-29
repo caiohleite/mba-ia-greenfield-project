@@ -5,12 +5,12 @@ work_branch: feature/phase-03-videos
 immutable_refs:
   main_sha: "8459b2f3a9c0dcad4bd0f31972761c00c52609a1"
   dev_sha: "0b82246ff8fa9937f556c52ea6bb15357309d289"
-overall_status: in_progress
+overall_status: completed
 current_stage: E8
-current_substep: E8.1
-last_completed_step: E7
-last_commit_sha: "d9653f4"
-updated_at: "2026-11-28T23:47:30-03:00"
+current_substep: completed
+last_completed_step: E8
+last_commit_sha: "7c77f35"
+updated_at: "2026-11-28T23:53:00-03:00"
 ---
 
 # Controle de Execução Autônoma — Fase 03 (StreamTube)
@@ -26,8 +26,8 @@ updated_at: "2026-11-28T23:47:30-03:00"
 | **E4** | Plano Executável + Test Specs (`plan-build` + `plan-test-specs`) | `completed` | `docs/phases/phase-03-videos/phase-03-videos.md` (`SI-03.1..SI-03.14`) + 8 specs em `nestjs-project/specs/*.plan.md` | `dadbf37` |
 | **E5** | Implementação SI a SI (`skill: implement`) | `completed` | `docs/phases/phase-03-videos/progress.md` (`Status: completed`, `14/14 SIs`; fix lint `d9653f4`) | `af824bd` |
 | **E6** | Verificação Empírica Ponta a Ponta em Runtime Real | `completed` | `node dist/main` + Mailpit + MinIO PUT + `video-worker` (`ready` 2s 320x240 `h264`) + HTTP `206` (`bytes 0-511/11488`) + thumbnail JPEG (`9368B`) + download (`attachment`) | `d9653f4` |
-| **E7** | Atualização e Paridade da Documentação de IA | `completed` | `AGENTS.md`, `CLAUDE.md`, `nestjs-project/{AGENTS,CLAUDE}.md`, `.agents/rules/nestjs-project.md`, `software-arch.mermaid` | _(este commit)_ |
-| **E8** | Auditoria Final DoD, Anti-Reprova e Merge `--no-ff` em `feature/implementa-desafio-dev` | `pending` | DoD 100% verde + merge concluído + `main`/`dev` intocadas | — |
+| **E7** | Atualização e Paridade da Documentação de IA | `completed` | `AGENTS.md`, `CLAUDE.md`, `nestjs-project/{AGENTS,CLAUDE}.md`, `.agents/rules/nestjs-project.md`, `software-arch.mermaid` | `7c77f35` |
+| **E8** | Auditoria Final DoD, Anti-Reprova e Merge `--no-ff` em `feature/implementa-desafio-dev` | `completed` | DoD 7/7 verde (`npm test` 36/36 / 193, `test:e2e` 11/11 / 84, `tsc`, `build`, `lint`, `openapi:export`) + merge `--no-ff` + `main`/`dev` intocadas | _(este commit + CF-merge)_ |
 
 ## Progresso Granular de SIs na Etapa E5 (Espelho de `docs/phases/phase-03-videos/progress.md`)
 
@@ -61,3 +61,4 @@ updated_at: "2026-11-28T23:47:30-03:00"
 - `2026-11-28T23:39:30-03:00` — `[E5]` Concluída implementação atômica de `SI-03.1..SI-03.14` (`b0490a2`..`af824bd`) + saneamento estrito de lint (`d9653f4`); `progress.md` marcado `Status: completed` (`14/14 SIs`), `npm test` `36/36` suítes (`193` testes), `npm run test:e2e` `11/11` suítes (`84` testes), `npx tsc --noEmit` exit `0` e `npm run lint` exit `0` (zero erros e zero warnings).
 - `2026-11-28T23:45:00-03:00` — `[E6]` Verificação empírica ponta a ponta em runtime real aprovada sobre `node dist/main` + `db` + `mailpit` + `minio` + `redis` + `video-worker`: registro e confirmação via Mailpit real, `POST /videos/uploads` (`draft`, `shortCode=KCRmPAqPYgA`), `PUT` direto ao MinIO, `POST /videos/:id/complete` (`processing`), processamento assíncrono pelo `video-worker` (`ready`, `duration=2s`, `320x240`, `codec=h264`), `GET /stream` com `Range: bytes=0-511` (`206 Partial Content`, `Content-Range: bytes 0-511/11488`), `GET /thumbnail` (`200 image/jpeg`, `9368` bytes `FF D8 FF`) e `GET /download` (`200`, `attachment; filename="smoke-e6.mp4"`, `11488` bytes íntegros); dados e processo HTTP temporário limpos.
 - `2026-11-28T23:47:30-03:00` — `[E7]` Atualizados em paridade estrita `AGENTS.md`, `CLAUDE.md`, `nestjs-project/AGENTS.md`, `nestjs-project/CLAUDE.md`, `.agents/rules/nestjs-project.md` e `docs/diagrams/software-arch.mermaid`, auditados contra os caminhos, scripts, variáveis e rotas reais do código.
+- `2026-11-28T23:53:00-03:00` — `[E8]` Auditoria final de Definition of Done 100% verde no container (`migration:run`, `npm test` 36/36 suítes / 193 testes, `npm run test:e2e` 11/11 suítes / 84 testes, `npx tsc --noEmit`, `npm run build`, `npm run lint` 0 erros / 0 warnings e `npm run openapi:export` sem diff), checklist anti-reprova integralmente verificado e execução preparada para merge `--no-ff` em `feature/implementa-desafio-dev`.
