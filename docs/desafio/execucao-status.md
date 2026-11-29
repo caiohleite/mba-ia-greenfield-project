@@ -7,10 +7,10 @@ immutable_refs:
   dev_sha: "0b82246ff8fa9937f556c52ea6bb15357309d289"
 overall_status: in_progress
 current_stage: E5
-current_substep: SI-03.5
-last_completed_step: SI-03.4
-last_commit_sha: "450279b"
-updated_at: "2026-11-28T22:58:30-03:00"
+current_substep: SI-03.6
+last_completed_step: SI-03.5
+last_commit_sha: "228bae7"
+updated_at: "2026-11-28T23:04:15-03:00"
 ---
 
 # Controle de Execução Autônoma — Fase 03 (StreamTube)
@@ -36,8 +36,8 @@ updated_at: "2026-11-28T22:58:30-03:00"
 | **SI-03.1** | Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis | `none` | `completed` | 9 passing | `b0490a2` |
 | **SI-03.2** | Entidade Video, Relação Bidirecional com Channel, Exceções de Domínio e Migration CreateVideos | `SI-03.1` | `completed` | 13 passing | `1721697` |
 | **SI-03.3** | StorageModule e StorageService (S3/MinIO Multipart, Presigning e Streams) | `SI-03.1` | `completed` | 8 passing | `450279b` |
-| **SI-03.4** | Utilitários de Short Code e Range, DTOs, VideosService e VideosModule (Producer) | `SI-03.2, SI-03.3` | `completed` | 18 passing | _(este commit)_ |
-| **SI-03.5** | Pipeline FFmpeg/ffprobe, VideoProcessor e Container Standalone video-worker | `SI-03.4` | `pending` | — | — |
+| **SI-03.4** | Utilitários de Short Code e Range, DTOs, VideosService e VideosModule (Producer) | `SI-03.2, SI-03.3` | `completed` | 18 passing | `228bae7` |
+| **SI-03.5** | Pipeline FFmpeg/ffprobe, VideoProcessor e Container Standalone video-worker | `SI-03.4` | `completed` | 10 passing | _(este commit)_ |
 | **SI-03.6** | Endpoint POST /videos/uploads | `SI-03.4` | `pending` | — | — |
 | **SI-03.7** | Endpoint POST /videos/:id/parts/:partNumber/presign | `SI-03.6` | `pending` | — | — |
 | **SI-03.8** | Endpoint POST /videos/:id/complete | `SI-03.5, SI-03.6` | `pending` | — | — |

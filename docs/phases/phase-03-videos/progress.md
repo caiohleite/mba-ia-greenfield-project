@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 4/14 completed
+**SIs:** 5/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -25,8 +25,8 @@
 - **Observations:** none
 
 ### SI-03.5 — Pipeline FFmpeg/ffprobe, VideoProcessor e Container Standalone video-worker
-- **Status:** pending
-- **Tests:** —
+- **Status:** completed
+- **Tests:** 10 passing (`src/worker/worker.module.spec.ts`, `src/videos/media-probe.service.spec.ts`, `src/worker/video.processor.spec.ts`, `src/worker/video.processor.integration-spec.ts`)
 - **Observations:** none
 
 ### SI-03.6 — Endpoint POST /videos/uploads
