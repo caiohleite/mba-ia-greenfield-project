@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 6/14 completed
+**SIs:** 7/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -35,8 +35,8 @@
 - **Observations:** none
 
 ### SI-03.7 — Endpoint POST /videos/:id/parts/:partNumber/presign
-- **Status:** pending
-- **Tests:** —
+- **Status:** completed
+- **Tests:** 4 passing (`test/videos-parts-presign.e2e-spec.ts`)
 - **Observations:** none
 
 ### SI-03.8 — Endpoint POST /videos/:id/complete

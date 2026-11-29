@@ -1,16 +1,27 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiExtraModels,
   ApiOperation,
+  ApiParam,
   ApiResponse,
   ApiTags,
   getSchemaPath,
 } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { ApiErrorEnvelope } from '../common/openapi/api-error-envelope.dto';
 import { InitiateUploadDto } from './dto/initiate-upload.dto';
+import { PresignPartParamsDto } from './dto/presign-part-params.dto';
+import { PresignedPartResponseDto } from './dto/presigned-part-response.dto';
 import { UploadSessionResponseDto } from './dto/upload-session-response.dto';
 import { VideosService } from './videos.service';
 
@@ -63,5 +74,65 @@ export class VideosController {
     @Body() dto: InitiateUploadDto,
   ): Promise<UploadSessionResponseDto> {
     return this.videosService.initiateUpload(user.sub, dto);
+  }
+
+  @Post(':id/parts/:partNumber/presign')
+  @HttpCode(HttpStatus.OK)
+  @SkipThrottle()
+  @ApiBearerAuth('access-token')
+  @ApiOperation({
+    summary: 'Re-sign a multipart upload part URL',
+    description:
+      'Generates a fresh presigned S3 PUT URL for a specific part of an active draft multipart upload.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Draft video UUID',
+    format: 'uuid',
+  })
+  @ApiParam({
+    name: 'partNumber',
+    description: '1-based multipart part number (1..10000)',
+    type: Number,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Presigned upload URL generated for the requested part',
+    type: PresignedPartResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid video UUID or out-of-range partNumber',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing, invalid, or expired access token',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Video belongs to another user channel',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Video is no longer in draft state',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async presignPart(
+    @CurrentUser() user: JwtPayload,
+    @Param() params: PresignPartParamsDto,
+  ): Promise<PresignedPartResponseDto> {
+    return this.videosService.presignPart(
+      user.sub,
+      params.id,
+      params.partNumber,
+    );
   }
 }
