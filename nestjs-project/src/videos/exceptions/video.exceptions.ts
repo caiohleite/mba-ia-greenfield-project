@@ -92,6 +92,7 @@ export class VideoRangeNotSatisfiableException extends DomainException {
       'VIDEO_RANGE_NOT_SATISFIABLE',
       416,
       `Requested byte range is not satisfiable for video size ${sizeBytes} bytes`,
+      { 'Content-Range': `bytes */${sizeBytes}` },
     );
   }
 }

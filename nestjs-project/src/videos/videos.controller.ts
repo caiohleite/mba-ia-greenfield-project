@@ -3,15 +3,19 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
+  StreamableFile,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiExtraModels,
+  ApiHeader,
   ApiOperation,
   ApiParam,
   ApiResponse,
@@ -19,6 +23,7 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
@@ -274,5 +279,81 @@ export class VideosController {
     @Param('shortCode') shortCode: string,
   ): Promise<VideoResponseDto> {
     return this.videosService.findByShortCode(shortCode);
+  }
+
+  @Public()
+  @SkipThrottle()
+  @Get(':shortCode/stream')
+  @ApiOperation({
+    summary: 'Stream video progressively via HTTP Range (206 Partial Content)',
+    description:
+      'Streams requested byte ranges directly from S3/MinIO without buffering the video in memory, supporting progressive playback and scrubbing.',
+  })
+  @ApiParam({
+    name: 'shortCode',
+    description: 'Unique 11-character URL-safe video identifier',
+    example: 'dQw4w9WgXcQ',
+  })
+  @ApiHeader({
+    name: 'Range',
+    required: false,
+    description:
+      'Optional RFC 9110 single byte-range header (e.g. "bytes=0-1048575")',
+  })
+  @ApiResponse({
+    status: 206,
+    description: 'Partial byte-range stream (206 Partial Content)',
+    content: {
+      'video/*': {
+        schema: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Full video stream when no Range header is sent',
+    content: {
+      'video/*': {
+        schema: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Video is not ready for streaming',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 416,
+    description: 'Requested byte range is invalid or out of bounds',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async streamVideo(
+    @Param('shortCode') shortCode: string,
+    @Headers('range') rangeHeader: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const streamResult = await this.videosService.openVideoStream(
+      shortCode,
+      rangeHeader,
+    );
+
+    res.setHeader('Accept-Ranges', streamResult.acceptRanges);
+    if (streamResult.isPartial && streamResult.contentRange) {
+      res.status(HttpStatus.PARTIAL_CONTENT);
+      res.setHeader('Content-Range', streamResult.contentRange);
+    } else {
+      res.status(HttpStatus.OK);
+    }
+
+    return new StreamableFile(streamResult.stream, {
+      type: streamResult.mimeType,
+      length: streamResult.contentLength,
+    });
   }
 }

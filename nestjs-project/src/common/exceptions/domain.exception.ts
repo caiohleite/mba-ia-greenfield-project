@@ -3,6 +3,7 @@ export abstract class DomainException extends Error {
     public readonly errorCode: string,
     public readonly httpStatus: number,
     message: string,
+    public readonly responseHeaders?: Readonly<Record<string, string>>,
   ) {
     super(message);
     this.name = this.constructor.name;
