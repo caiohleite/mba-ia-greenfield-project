@@ -7,10 +7,10 @@ immutable_refs:
   dev_sha: "0b82246ff8fa9937f556c52ea6bb15357309d289"
 overall_status: in_progress
 current_stage: E5
-current_substep: SI-03.13
-last_completed_step: SI-03.12
-last_commit_sha: "ee3968f"
-updated_at: "2026-11-28T23:24:15-03:00"
+current_substep: SI-03.14
+last_completed_step: SI-03.13
+last_commit_sha: "52662cc"
+updated_at: "2026-11-28T23:27:00-03:00"
 ---
 
 # Controle de Execução Autônoma — Fase 03 (StreamTube)
@@ -44,8 +44,8 @@ updated_at: "2026-11-28T23:24:15-03:00"
 | **SI-03.9** | Endpoint DELETE /videos/:id/upload | `SI-03.6` | `completed` | 4 passing | `dc8866e` |
 | **SI-03.10** | Endpoint GET /videos/:shortCode | `SI-03.6` | `completed` | 4 passing | `d0faf7c` |
 | **SI-03.11** | Endpoint GET /videos/:shortCode/stream | `SI-03.8` | `completed` | 4 passing | `ee3968f` |
-| **SI-03.12** | Endpoint GET /videos/:shortCode/download | `SI-03.8` | `completed` | 3 passing | _(este commit)_ |
-| **SI-03.13** | Endpoint GET /videos/:shortCode/thumbnail | `SI-03.8` | `pending` | — | — |
+| **SI-03.12** | Endpoint GET /videos/:shortCode/download | `SI-03.8` | `completed` | 3 passing | `52662cc` |
+| **SI-03.13** | Endpoint GET /videos/:shortCode/thumbnail | `SI-03.8` | `completed` | 3 passing | _(este commit)_ |
 | **SI-03.14** | Exportação e Sincronização do Artefato OpenAPI (openapi.json) | `SI-03.6..SI-03.13` | `pending` | — | — |
 
 ## Diário de Checkpoints e Retomadas

@@ -400,4 +400,51 @@ export class VideosController {
       disposition: downloadResult.contentDisposition,
     });
   }
+
+  @Public()
+  @SkipThrottle()
+  @Get(':shortCode/thumbnail')
+  @ApiOperation({
+    summary: 'Serve auto-generated video JPEG thumbnail',
+    description:
+      'Streams the JPEG thumbnail frame extracted automatically by the video worker, with public caching headers.',
+  })
+  @ApiParam({
+    name: 'shortCode',
+    description: 'Unique 11-character URL-safe video identifier',
+    example: 'dQw4w9WgXcQ',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'JPEG thumbnail image stream',
+    content: {
+      'image/jpeg': {
+        schema: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video or thumbnail not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Video is not ready',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async getThumbnail(
+    @Param('shortCode') shortCode: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const thumbResult = await this.videosService.openThumbnailStream(shortCode);
+    res.setHeader('Cache-Control', thumbResult.cacheControl);
+
+    return new StreamableFile(thumbResult.stream, {
+      type: thumbResult.contentType,
+      ...(thumbResult.contentLength !== undefined
+        ? { length: thumbResult.contentLength }
+        : {}),
+    });
+  }
 }

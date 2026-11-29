@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 12/14 completed
+**SIs:** 13/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -65,8 +65,8 @@
 - **Observations:** none
 
 ### SI-03.13 — Endpoint GET /videos/:shortCode/thumbnail
-- **Status:** pending
-- **Tests:** —
+- **Status:** completed
+- **Tests:** 3 passing (`test/videos-thumbnail.e2e-spec.ts`)
 - **Observations:** none
 
 ### SI-03.14 — Exportação e Sincronização do Artefato OpenAPI (openapi.json)
