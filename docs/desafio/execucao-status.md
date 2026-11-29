@@ -7,10 +7,10 @@ immutable_refs:
   dev_sha: "0b82246ff8fa9937f556c52ea6bb15357309d289"
 overall_status: in_progress
 current_stage: E5
-current_substep: SI-03.8
-last_completed_step: SI-03.7
-last_commit_sha: "1d7b001"
-updated_at: "2026-11-28T23:10:45-03:00"
+current_substep: SI-03.9
+last_completed_step: SI-03.8
+last_commit_sha: "af381b5"
+updated_at: "2026-11-28T23:13:15-03:00"
 ---
 
 # Controle de Execução Autônoma — Fase 03 (StreamTube)
@@ -39,8 +39,8 @@ updated_at: "2026-11-28T23:10:45-03:00"
 | **SI-03.4** | Utilitários de Short Code e Range, DTOs, VideosService e VideosModule (Producer) | `SI-03.2, SI-03.3` | `completed` | 18 passing | `228bae7` |
 | **SI-03.5** | Pipeline FFmpeg/ffprobe, VideoProcessor e Container Standalone video-worker | `SI-03.4` | `completed` | 10 passing | `dd9a25d` |
 | **SI-03.6** | Endpoint POST /videos/uploads | `SI-03.4` | `completed` | 5 passing | `1d7b001` |
-| **SI-03.7** | Endpoint POST /videos/:id/parts/:partNumber/presign | `SI-03.6` | `completed` | 4 passing | _(este commit)_ |
-| **SI-03.8** | Endpoint POST /videos/:id/complete | `SI-03.5, SI-03.6` | `pending` | — | — |
+| **SI-03.7** | Endpoint POST /videos/:id/parts/:partNumber/presign | `SI-03.6` | `completed` | 4 passing | `af381b5` |
+| **SI-03.8** | Endpoint POST /videos/:id/complete | `SI-03.5, SI-03.6` | `completed` | 5 passing | _(este commit)_ |
 | **SI-03.9** | Endpoint DELETE /videos/:id/upload | `SI-03.6` | `pending` | — | — |
 | **SI-03.10** | Endpoint GET /videos/:shortCode | `SI-03.6` | `pending` | — | — |
 | **SI-03.11** | Endpoint GET /videos/:shortCode/stream | `SI-03.8` | `pending` | — | — |
