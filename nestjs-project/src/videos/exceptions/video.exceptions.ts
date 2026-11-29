@@ -87,7 +87,7 @@ export class MultipartCompletionFailedException extends DomainException {
 }
 
 export class VideoRangeNotSatisfiableException extends DomainException {
-  constructor(sizeBytes: number) {
+  constructor(public readonly sizeBytes: number) {
     super(
       'VIDEO_RANGE_NOT_SATISFIABLE',
       416,
@@ -95,3 +95,5 @@ export class VideoRangeNotSatisfiableException extends DomainException {
     );
   }
 }
+
+export { VideoTooLargeException as VideoPayloadTooLargeException };

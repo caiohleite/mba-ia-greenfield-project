@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 3/14 completed
+**SIs:** 4/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -20,8 +20,8 @@
 - **Observations:** none
 
 ### SI-03.4 — Utilitários de Short Code e Range, DTOs, VideosService e VideosModule (Producer)
-- **Status:** pending
-- **Tests:** —
+- **Status:** completed
+- **Tests:** 18 passing (`src/videos/short-code.util.spec.ts`, `src/videos/range-parser.util.spec.ts`, `src/videos/videos.module.spec.ts`, `src/videos/videos.service.spec.ts`, `src/videos/videos.service.integration-spec.ts`)
 - **Observations:** none
 
 ### SI-03.5 — Pipeline FFmpeg/ffprobe, VideoProcessor e Container Standalone video-worker

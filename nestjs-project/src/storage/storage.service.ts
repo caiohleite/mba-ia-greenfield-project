@@ -100,6 +100,10 @@ export class StorageService implements OnModuleInit, OnModuleDestroy {
     return `thumbnails/${channelId}/${videoId}/thumb.jpg`;
   }
 
+  getPresignExpiresIn(): number {
+    return this.config.presignExpiresIn;
+  }
+
   async createMultipartUpload(
     key: string,
     contentType: string,
