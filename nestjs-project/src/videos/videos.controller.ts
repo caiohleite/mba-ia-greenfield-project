@@ -356,4 +356,48 @@ export class VideosController {
       length: streamResult.contentLength,
     });
   }
+
+  @Public()
+  @SkipThrottle()
+  @Get(':shortCode/download')
+  @ApiOperation({
+    summary: 'Download original video file as attachment',
+    description:
+      'Streams the original video file from S3/MinIO with Content-Disposition: attachment without buffering in memory.',
+  })
+  @ApiParam({
+    name: 'shortCode',
+    description: 'Unique 11-character URL-safe video identifier',
+    example: 'dQw4w9WgXcQ',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Video file attachment stream',
+    content: {
+      'video/*': {
+        schema: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Video is not ready for download',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async downloadVideo(
+    @Param('shortCode') shortCode: string,
+  ): Promise<StreamableFile> {
+    const downloadResult =
+      await this.videosService.openVideoDownload(shortCode);
+    return new StreamableFile(downloadResult.stream, {
+      type: downloadResult.mimeType,
+      length: downloadResult.contentLength,
+      disposition: downloadResult.contentDisposition,
+    });
+  }
 }
