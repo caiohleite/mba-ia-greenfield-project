@@ -8,31 +8,44 @@ More info in the project overview: [docs/project-plan.md](docs/project-plan.md)
 
 ## Repository Structure
 
-This is a monorepo with two main areas:
+This is a monorepo with three main areas:
 
-- `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
-- `docs/` — Project documentation, architecture diagrams, and planning.
-- `next-frontend/` (Next.js) — not yet initialized
+- `nestjs-project/` — Backend API and standalone Video Worker (NestJS 11, TypeScript, Express, TypeORM/PostgreSQL 17, AWS SDK v3 S3/MinIO, BullMQ/Redis, FFmpeg). Contains modules `auth/`, `users/`, `channels/`, `mail/`, `storage/`, `videos/`, `worker/`, `swagger/`, `common/`, `config/`, and `database/`.
+- `next-frontend/` — Frontend web application (Next.js, React, Tailwind CSS) covering Phases 01–02 authentication screens (video management and playback UI belong to Phases 04–05).
+- `docs/` — Project documentation, architecture diagrams (`docs/diagrams/`), technical decisions (`docs/decisions/`), and phase implementation plans (`docs/phases/`).
 
 ## Architecture (C4 Container Diagram)
 
 See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 
-- **Frontend** (Next.js) → calls API via REST, streams from Object Storage
-- **API** (Nest.js) → business rules, auth, reads/writes DB, uploads to storage, publishes jobs to queue, sends emails
-- **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
-- **Database** (PostgreSQL) → users, channels, videos, comments, likes
-- **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
-- **Email Service** (SMTP) → account confirmation and password recovery
+- **Frontend** (Next.js) → calls API via REST, streams media
+- **API** (Nest.js) → business rules, auth, reads/writes DB, orchestrates S3 multipart uploads and streams from storage, publishes jobs to queue, sends emails
+- **Video Worker** (FFmpeg) → standalone NestJS worker (`src/worker.main.ts`) consuming `video-processing` jobs from Redis/BullMQ, extracting metadata (`ffprobe`) and thumbnails (`ffmpeg`), updating DB and storage
+- **Database** (PostgreSQL 17) → `users`, `channels`, `refresh_tokens`, `verification_tokens`, `videos`
+- **Object Storage** (S3/MinIO) → bucket `streamtube` storing video files (`videos/{channelId}/{videoId}/source.{ext}`) and thumbnails (`thumbnails/{channelId}/{videoId}/thumb.jpg`)
+- **Message Queue** (Redis / BullMQ) → `video-processing` background job queue (`process-video` jobs)
+- **Email Service** (SMTP / Mailpit) → account confirmation and password recovery
+
+## Video Upload & Processing (Phase 03)
+
+Implemented in `nestjs-project/` across `src/storage/`, `src/videos/`, `src/worker/`, `src/worker.main.ts`, `src/config/{storage,queue,videos}.config.ts`, and migration `src/database/migrations/1795916702183-CreateVideos.ts`:
+
+- **Direct-to-Storage Multipart Upload (up to 10 GiB):** `POST /videos/uploads` validates MIME type (`video/mp4`, `video/webm`, `video/quicktime`, `video/x-matroska`) and `sizeBytes <= 10737418240` (`VIDEO_MAX_SIZE_BYTES`), pre-registers a `Video` row in `status = 'draft'` with a unique 11-character CSPRNG `short_code` (`[A-Za-z0-9_-]`), opens an S3 Multipart Upload in `StorageService`, and returns presigned `PUT` part URLs so video bytes flow directly from client to S3/MinIO without blocking the API.
+- **Resumable Signing & Lifecycle Controls:** `POST /videos/:id/parts/:partNumber/presign` (`@SkipThrottle()`) re-signs individual parts for large resumable uploads; `DELETE /videos/:id/upload` aborts orphan S3 multipart sessions and deletes the `draft` record; `POST /videos/:id/complete` sorts parts by `PartNumber`, finalizes the S3 object, transitions `status` from `'draft'` to `'processing'`, and publishes `process-video` (`{ videoId }`, `jobId: videoId`, `attempts: 3`, exponential backoff `1000ms`) to the `video-processing` BullMQ queue.
+- **Asynchronous FFmpeg Worker:** Container `video-worker` runs `NestFactory.createApplicationContext(WorkerModule)` (`npm run start:worker:dev`). `VideoProcessor` generates an internal presigned S3 `GET` URL and invokes `MediaProbeService` (`node:child_process.execFile` without shell): `ffprobe` extracts `duration_seconds`, `width`, `height`, and `video_codec` via HTTP Range requests (without downloading multi-GB files to disk), and `ffmpeg` captures an adaptive frame to `pipe:1` as JPEG, uploading `thumbnails/{channelId}/{videoId}/thumb.jpg` and marking `status = 'ready'`. Invalid/corrupted media raises `UnrecoverableError` and `@OnWorkerEvent('failed')` persists `status = 'failed'` with `error_reason` on terminal failure.
+- **Public Metadata, Streaming (`206 Partial Content`), Thumbnail & Download:**
+  - `GET /videos/:shortCode` (`@Public()`, `@SkipThrottle()`) — video metadata, status (`draft | processing | ready | failed`), and media URLs (populated when `status === 'ready'`).
+  - `GET /videos/:shortCode/stream` (`@Public()`, `@SkipThrottle()`) — non-buffered `StreamableFile` over S3 `GetObjectCommand` supporting RFC 9110 `Range` (`206 Partial Content`, `Accept-Ranges: bytes`, `Content-Range`, `416 VIDEO_RANGE_NOT_SATISFIABLE` with `Content-Range: bytes */<sizeBytes>`, and `200 OK` fallback when `Range` is omitted).
+  - `GET /videos/:shortCode/download` (`@Public()`, `@SkipThrottle()`) — non-buffered `StreamableFile` with `Content-Disposition: attachment; filename="<sanitized>"`.
+  - `GET /videos/:shortCode/thumbnail` (`@Public()`, `@SkipThrottle()`) — streams `image/jpeg` with `Cache-Control: public, max-age=86400`.
 
 ## Docker Networking
 
-This project runs entirely in Docker containers. When configuring connections between services (database, cache, queue, etc.), **always use the Docker Compose service name** as the host — never `localhost` or `127.0.0.1`.
+This project runs entirely in Docker containers. When configuring connections between services (database, cache, queue, storage, mail, etc.), **always use the Docker Compose service name** as the host — never `localhost` or `127.0.0.1`.
 
-Inside a container, `localhost` refers to the container itself, not the host machine or other containers. Services communicate through the Docker Compose network using their service names (e.g., `db`, `nestjs-api`).
+Inside a container, `localhost` refers to the container itself, not the host machine or other containers. Services communicate through the Docker Compose network using their service names (e.g., `db`, `redis`, `minio`, `mailpit`, `nestjs-api`, `video-worker`).
 
-- **Correct:** `DB_HOST=db` (the Compose service name)
+- **Correct:** `DB_HOST=db`, `REDIS_HOST=redis`, `STORAGE_ENDPOINT=http://minio:9000`, `MAIL_HOST=mailpit`
 - **Wrong:** `DB_HOST=localhost`
 
 This applies to all environment variables, configuration files, and code that references service hosts.
@@ -56,14 +69,13 @@ A change is only considered complete when **all** of the following pass:
 
 If any of these fails, the task is not done — fix the underlying issue before declaring completion.
 
-
 ## Git Conventions
 
 - **Main branch:** `main` — never commit directly to it
 - Branches: `feature/*`, `bugfix/*`, `hotfix/*`, `docs/*`
 - **Commits:** short, descriptive messages focused on the "why" of the change
 - **Workflow:** Git Flow conventions. Two long-lived branches:
-  - `main` — stable, production-ready code 
+  - `main` — stable, production-ready code
   - `dev` — integration branch; all feature/bugfix/hotfix branches start from `dev` and merge back into `dev`
   - When `dev` is stable, it is merged into `main`
 
@@ -81,9 +93,9 @@ Every change must be tested. During development, run only the tests related to t
 
 ## Agent Skill Usage
 
-When working on any task (planning, implementing, debugging, refactoring, 
-reviewing, etc.), decompose the request into its underlying subtasks and 
-concerns, then identify which available skills match any of them and activate 
+When working on any task (planning, implementing, debugging, refactoring,
+reviewing, etc.), decompose the request into its underlying subtasks and
+concerns, then identify which available skills match any of them and activate
 those skills.
 
 ## Library Documentation Lookup

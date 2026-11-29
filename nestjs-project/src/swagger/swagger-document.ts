@@ -7,6 +7,10 @@ export function buildSwaggerConfig() {
     .setTitle('StreamTube API')
     .setDescription('API REST do StreamTube')
     .setVersion('1.0')
+    .addTag(
+      'videos',
+      'Video multipart upload, asynchronous processing, streaming, and download',
+    )
     .addBearerAuth(
       { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
       'access-token',
