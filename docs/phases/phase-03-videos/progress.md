@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 9/14 completed
+**SIs:** 10/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -50,8 +50,8 @@
 - **Observations:** none
 
 ### SI-03.10 — Endpoint GET /videos/:shortCode
-- **Status:** pending
-- **Tests:** —
+- **Status:** completed
+- **Tests:** 4 passing (`test/videos-get-by-shortcode.e2e-spec.ts`)
 - **Observations:** none
 
 ### SI-03.11 — Endpoint GET /videos/:shortCode/stream

@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -20,13 +21,17 @@ import {
 import { SkipThrottle } from '@nestjs/throttler';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 import { ApiErrorEnvelope } from '../common/openapi/api-error-envelope.dto';
 import { CompleteUploadDto } from './dto/complete-upload.dto';
 import { InitiateUploadDto } from './dto/initiate-upload.dto';
 import { PresignPartParamsDto } from './dto/presign-part-params.dto';
 import { PresignedPartResponseDto } from './dto/presigned-part-response.dto';
 import { UploadSessionResponseDto } from './dto/upload-session-response.dto';
-import { CompleteUploadResponseDto } from './dto/video-response.dto';
+import {
+  CompleteUploadResponseDto,
+  VideoResponseDto,
+} from './dto/video-response.dto';
 import { VideosService } from './videos.service';
 
 @ApiTags('videos')
@@ -240,5 +245,34 @@ export class VideosController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<void> {
     await this.videosService.abortUpload(user.sub, id);
+  }
+
+  @Public()
+  @SkipThrottle()
+  @Get(':shortCode')
+  @ApiOperation({
+    summary: 'Get video metadata and unique playback URLs by shortCode',
+    description:
+      'Returns public metadata, current lifecycle status, and playback/download/thumbnail URLs (when ready) for a video.',
+  })
+  @ApiParam({
+    name: 'shortCode',
+    description: 'Unique 11-character URL-safe video identifier',
+    example: 'dQw4w9WgXcQ',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Video metadata and media URLs',
+    type: VideoResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found for the given shortCode',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async findByShortCode(
+    @Param('shortCode') shortCode: string,
+  ): Promise<VideoResponseDto> {
+    return this.videosService.findByShortCode(shortCode);
   }
 }
