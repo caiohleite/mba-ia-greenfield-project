@@ -6,11 +6,11 @@ immutable_refs:
   main_sha: "8459b2f3a9c0dcad4bd0f31972761c00c52609a1"
   dev_sha: "0b82246ff8fa9937f556c52ea6bb15357309d289"
 overall_status: in_progress
-current_stage: E6
-current_substep: E6.1
-last_completed_step: E5
-last_commit_sha: "ff9ff92"
-updated_at: "2026-11-28T23:32:00-03:00"
+current_stage: E8
+current_substep: E8.1
+last_completed_step: E7
+last_commit_sha: "d9653f4"
+updated_at: "2026-11-28T23:47:30-03:00"
 ---
 
 # Controle de Execução Autônoma — Fase 03 (StreamTube)
@@ -24,9 +24,9 @@ updated_at: "2026-11-28T23:32:00-03:00"
 | **E2** | Contexto + 1ª Validação (`plan-context` + `plan-validate`) | `completed` | `docs/phases/phase-03-videos/context.md` + `validation.md` (`status: dirty`, `OQ-1..OQ-8`) | `6b30e0e` |
 | **E3** | Resolução + Context7 + Validação `clean` (`plan-resolve` + `plan-validate`) | `completed` | `technical-decisions-phase-03-videos.md` (`decided`) + `library-refs.md` + `validation.md` (`status: clean`, `issue_count: 0`) | `6268853` |
 | **E4** | Plano Executável + Test Specs (`plan-build` + `plan-test-specs`) | `completed` | `docs/phases/phase-03-videos/phase-03-videos.md` (`SI-03.1..SI-03.14`) + 8 specs em `nestjs-project/specs/*.plan.md` | `dadbf37` |
-| **E5** | Implementação SI a SI (`skill: implement`) | `completed` | `docs/phases/phase-03-videos/progress.md` (`Status: completed`, `14/14 SIs`) | _(este commit)_ |
-| **E6** | Verificação Empírica Ponta a Ponta em Runtime Real | `pending` | Evidência de upload multipart + worker + HTTP `206` + download | — |
-| **E7** | Atualização e Paridade da Documentação de IA | `pending` | `AGENTS.md`, `CLAUDE.md`, `nestjs-project/*`, `software-arch.mermaid` | — |
+| **E5** | Implementação SI a SI (`skill: implement`) | `completed` | `docs/phases/phase-03-videos/progress.md` (`Status: completed`, `14/14 SIs`; fix lint `d9653f4`) | `af824bd` |
+| **E6** | Verificação Empírica Ponta a Ponta em Runtime Real | `completed` | `node dist/main` + Mailpit + MinIO PUT + `video-worker` (`ready` 2s 320x240 `h264`) + HTTP `206` (`bytes 0-511/11488`) + thumbnail JPEG (`9368B`) + download (`attachment`) | `d9653f4` |
+| **E7** | Atualização e Paridade da Documentação de IA | `completed` | `AGENTS.md`, `CLAUDE.md`, `nestjs-project/{AGENTS,CLAUDE}.md`, `.agents/rules/nestjs-project.md`, `software-arch.mermaid` | _(este commit)_ |
 | **E8** | Auditoria Final DoD, Anti-Reprova e Merge `--no-ff` em `feature/implementa-desafio-dev` | `pending` | DoD 100% verde + merge concluído + `main`/`dev` intocadas | — |
 
 ## Progresso Granular de SIs na Etapa E5 (Espelho de `docs/phases/phase-03-videos/progress.md`)
@@ -46,7 +46,7 @@ updated_at: "2026-11-28T23:32:00-03:00"
 | **SI-03.11** | Endpoint GET /videos/:shortCode/stream | `SI-03.8` | `completed` | 4 passing | `ee3968f` |
 | **SI-03.12** | Endpoint GET /videos/:shortCode/download | `SI-03.8` | `completed` | 3 passing | `52662cc` |
 | **SI-03.13** | Endpoint GET /videos/:shortCode/thumbnail | `SI-03.8` | `completed` | 3 passing | `ff9ff92` |
-| **SI-03.14** | Exportação e Sincronização do Artefato OpenAPI (openapi.json) | `SI-03.6..SI-03.13` | `completed` | 17 passing | _(este commit)_ |
+| **SI-03.14** | Exportação e Sincronização do Artefato OpenAPI (openapi.json) | `SI-03.6..SI-03.13` | `completed` | 17 passing | `af824bd` |
 
 ## Diário de Checkpoints e Retomadas
 
@@ -58,3 +58,6 @@ updated_at: "2026-11-28T23:32:00-03:00"
 - `2026-11-27T08:01:50-03:00` — `[Retomada E4]` Executado Passo Zero sobre `feature/phase-03-videos` (`HEAD` `6268853`, `main` e `dev` confirmados intocados nos SHAs originais); detectado `phase-03-videos.md` completo (sem sentinelas pendentes) e 4 de 8 `.plan.md` já gravados em `nestjs-project/specs/`.
 - `2026-11-27T08:04:30-03:00` — `[E4]` Concluídos `plan-build` (`docs/phases/phase-03-videos/phase-03-videos.md` com `SI-03.1..SI-03.14`, 5 subseções de `Technical Specifications`, `Dependency Map` e `Deliverables`) e `plan-test-specs` (8 planos E2E em `nestjs-project/specs/*.plan.md` cobrindo 100% dos ACs dos SIs de controller `SI-03.6..SI-03.13`, zero warnings, `SPEC_MTIME > PLAN_MTIME`); tabela de SIs populada para início de `E5`.
 - `2026-11-28T22:30:30-03:00` — `[Retomada E5]` Executado Passo Zero sobre `feature/phase-03-videos` (`HEAD` `dadbf37`, `main` e `dev` confirmados intocados nos SHAs originais); `Test Specs preflight` aprovado (0 `_pending_`, 0 `MISSING`, 8/8 `.plan.md` presentes); criado `docs/phases/phase-03-videos/progress.md` (`0/14 completed`) e iniciada execução contínua de `SI-03.1..SI-03.14`.
+- `2026-11-28T23:39:30-03:00` — `[E5]` Concluída implementação atômica de `SI-03.1..SI-03.14` (`b0490a2`..`af824bd`) + saneamento estrito de lint (`d9653f4`); `progress.md` marcado `Status: completed` (`14/14 SIs`), `npm test` `36/36` suítes (`193` testes), `npm run test:e2e` `11/11` suítes (`84` testes), `npx tsc --noEmit` exit `0` e `npm run lint` exit `0` (zero erros e zero warnings).
+- `2026-11-28T23:45:00-03:00` — `[E6]` Verificação empírica ponta a ponta em runtime real aprovada sobre `node dist/main` + `db` + `mailpit` + `minio` + `redis` + `video-worker`: registro e confirmação via Mailpit real, `POST /videos/uploads` (`draft`, `shortCode=KCRmPAqPYgA`), `PUT` direto ao MinIO, `POST /videos/:id/complete` (`processing`), processamento assíncrono pelo `video-worker` (`ready`, `duration=2s`, `320x240`, `codec=h264`), `GET /stream` com `Range: bytes=0-511` (`206 Partial Content`, `Content-Range: bytes 0-511/11488`), `GET /thumbnail` (`200 image/jpeg`, `9368` bytes `FF D8 FF`) e `GET /download` (`200`, `attachment; filename="smoke-e6.mp4"`, `11488` bytes íntegros); dados e processo HTTP temporário limpos.
+- `2026-11-28T23:47:30-03:00` — `[E7]` Atualizados em paridade estrita `AGENTS.md`, `CLAUDE.md`, `nestjs-project/AGENTS.md`, `nestjs-project/CLAUDE.md`, `.agents/rules/nestjs-project.md` e `docs/diagrams/software-arch.mermaid`, auditados contra os caminhos, scripts, variáveis e rotas reais do código.
