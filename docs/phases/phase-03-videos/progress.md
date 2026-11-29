@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 2/14 completed
+**SIs:** 3/14 completed
 
 ### SI-03.1 — Infra: Dependências, FFmpeg no Container, Configurações Namespaced e Serviços MinIO/Redis
 - **Status:** completed
@@ -15,8 +15,8 @@
 - **Observations:** none
 
 ### SI-03.3 — StorageModule e StorageService (S3/MinIO Multipart, Presigning e Streams)
-- **Status:** pending
-- **Tests:** —
+- **Status:** completed
+- **Tests:** 8 passing (`src/storage/storage.module.spec.ts`, `src/storage/storage.service.spec.ts`, `src/storage/storage.service.integration-spec.ts`)
 - **Observations:** none
 
 ### SI-03.4 — Utilitários de Short Code e Range, DTOs, VideosService e VideosModule (Producer)
